@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI × Development — Research Track Presentation</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f3; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; padding: 2rem; }
+  .deck { width: 100%; max-width: 900px; }
+  .slide { display: none; min-height: 540px; padding: 2.5rem 3rem; border: 0.5px solid #d3d1c7; border-radius: 12px; background: #ffffff; flex-direction: column; justify-content: space-between; }
+  .slide.active { display: flex; }
+  .slide-label { font-size: 11px; color: #888780; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.25rem; }
+  .slide h1 { font-size: 28px; font-weight: 500; color: #2c2c2a; line-height: 1.25; margin-bottom: 0.5rem; }
+  .slide h2 { font-size: 20px; font-weight: 500; color: #2c2c2a; margin-bottom: 1.1rem; }
+  .nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem; }
+  .nav-dots { display: flex; gap: 6px; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: #b4b2a9; cursor: pointer; border: none; padding: 0; }
+  .dot.active { background: #2c2c2a; }
+  .nav-btn { font-size: 13px; color: #5f5e5a; border: 0.5px solid #b4b2a9; border-radius: 8px; padding: 6px 14px; cursor: pointer; background: transparent; }
+  .nav-btn:hover { background: #f1efe8; }
+  .nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+  /* Slide 1 */
+  .meta-row { margin-top: 2rem; display: flex; gap: 12px; }
+  .meta-card { flex: 1; padding: 1rem; border: 0.5px solid #d3d1c7; border-radius: 8px; background: #f1efe8; }
+  .meta-label { font-size: 11px; color: #888780; margin-bottom: 6px; }
+  .meta-value { font-size: 14px; font-weight: 500; color: #2c2c2a; }
+  .meta-value.muted { color: #5f5e5a; }
+
+  /* Slide 2 */
+  .cluster-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-bottom: 1rem; }
+  .cluster-card { padding: 10px 12px; border-radius: 8px; border: 0.5px solid #d3d1c7; }
+  .cluster-card.foundation { background: #E6F1FB; border-color: #B5D4F4; }
+  .cluster-card.policy     { background: #EEEDFE; border-color: #CECBF6; }
+  .cluster-card.evidence   { background: #EAF3DE; border-color: #C0DD97; }
+  .cluster-card.grey       { background: #FAEEDA; border-color: #FAC775; }
+  .cluster-card.thematic   { background: #E1F5EE; border-color: #9FE1CB; }
+  .cluster-num   { font-size: 10px; color: #888780; margin-bottom: 3px; }
+  .cluster-title { font-size: 12px; font-weight: 500; color: #2c2c2a; line-height: 1.3; }
+  .cluster-sub   { font-size: 11px; color: #5f5e5a; margin-top: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 0.75rem; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #5f5e5a; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+  /* Slide 3 */
+  .explorer { display: grid; grid-template-columns: 210px 1fr; gap: 12px; flex: 1; margin-top: 0.5rem; }
+  .cluster-list { display: flex; flex-direction: column; gap: 4px; }
+  .cl-btn { padding: 7px 10px; border-radius: 8px; border: 0.5px solid transparent; cursor: pointer; text-align: left; background: transparent; width: 100%; }
+  .cl-btn:hover { background: #f1efe8; }
+  .cl-btn.sel.f { border-color: #B5D4F4; background: #E6F1FB; }
+  .cl-btn.sel.p { border-color: #CECBF6; background: #EEEDFE; }
+  .cl-btn.sel.e { border-color: #C0DD97; background: #EAF3DE; }
+  .cl-btn.sel.g { border-color: #FAC775; background: #FAEEDA; }
+  .cl-btn.sel.t { border-color: #9FE1CB; background: #E1F5EE; }
+  .cl-num  { font-size: 10px; color: #888780; }
+  .cl-name { font-size: 12px; font-weight: 500; color: #2c2c2a; line-height: 1.3; margin-top: 1px; }
+  .detail-panel { border: 0.5px solid #d3d1c7; border-radius: 12px; padding: 1.5rem 1.75rem; }
+  .detail-panel.f { border-color: #B5D4F4; background: #E6F1FB; }
+  .detail-panel.p { border-color: #CECBF6; background: #EEEDFE; }
+  .detail-panel.e { border-color: #C0DD97; background: #EAF3DE; }
+  .detail-panel.g { border-color: #FAC775; background: #FAEEDA; }
+  .detail-panel.t { border-color: #9FE1CB; background: #E1F5EE; }
+  .detail-num  { font-size: 11px; color: #888780; margin-bottom: 4px; }
+  .detail-name { font-size: 17px; font-weight: 500; color: #2c2c2a; margin-bottom: 12px; }
+  .detail-body { font-size: 13px; color: #444441; line-height: 1.85; }
+
+  /* Slide 4 */
+  .person-row { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .person-card { flex: 1; padding: 1.25rem; border: 0.5px solid #d3d1c7; border-radius: 12px; background: #f1efe8; }
+  .person-name  { font-size: 14px; font-weight: 500; color: #2c2c2a; margin-bottom: 4px; }
+  .person-track { font-size: 12px; color: #185FA5; background: #E6F1FB; display: inline-block; padding: 2px 8px; border-radius: 8px; margin-bottom: 8px; }
+  .person-paper { font-size: 12px; color: #5f5e5a; line-height: 1.5; }
+  .person-connect { font-size: 11px; color: #888780; margin-top: 8px; border-top: 0.5px solid #d3d1c7; padding-top: 8px; }
+  .open-entry { padding: 0.875rem 1rem; border: 0.5px solid #d3d1c7; border-radius: 8px; background: #f1efe8; font-size: 12px; color: #5f5e5a; line-height: 1.7; }
+
+  /* Slide 5 */
+  .section-label { font-size: 11px; color: #888780; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; margin-top: 10px; }
+  .paper-card { padding: 0.875rem 1rem; border-radius: 8px; border: 0.5px solid #d3d1c7; }
+  .paper-card.blue  { border-color: #B5D4F4; background: #E6F1FB; }
+  .paper-card.green { border-color: #C0DD97; background: #EAF3DE; }
+  .paper-card.amber { border-color: #FAC775; background: #FAEEDA; }
+  .paper-status { font-size: 10px; font-weight: 500; margin-bottom: 4px; }
+  .paper-status.wip      { color: #185FA5; }
+  .paper-status.accepted { color: #3B6D11; }
+  .paper-status.rr       { color: #854F0B; }
+  .paper-title { font-size: 12px; font-weight: 500; color: #2c2c2a; line-height: 1.35; margin-bottom: 3px; }
+  .paper-meta  { font-size: 11px; color: #5f5e5a; }
+  .paper-badge { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-top: 4px; margin-right: 3px; }
+  .badge-gov  { background: #EEEDFE; color: #3C3489; }
+  .badge-emp  { background: #EAF3DE; color: #27500A; }
+  .badge-grey { background: #FAEEDA; color: #633806; }
+  .badge-them { background: #E1F5EE; color: #0F6E56; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+
+  /* Slide 6 */
+  .formula { font-size: 20px; font-weight: 500; color: #2c2c2a; text-align: center; padding: 0.875rem; border: 0.5px solid #d3d1c7; border-radius: 8px; margin-bottom: 1rem; background: #f1efe8; }
+  .formula span { color: #5f5e5a; font-weight: 400; font-size: 15px; }
+  .repo-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; margin-bottom: 1rem; }
+  .repo-card { padding: 1rem 1.25rem; border: 0.5px solid #d3d1c7; border-radius: 8px; background: #ffffff; }
+  .repo-name { font-size: 13px; font-weight: 500; color: #2c2c2a; margin-bottom: 4px; }
+  .repo-desc { font-size: 12px; color: #5f5e5a; line-height: 1.5; }
+  .closing-note { font-size: 13px; color: #5f5e5a; line-height: 1.7; border-left: 2px solid #b4b2a9; padding-left: 12px; }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- SLIDE 1 -->
+<div class="slide active" id="slide-1">
+  <div>
+    <div class="slide-label">Joint di-Lab & G-CODEs Meeting · 2026</div>
+    <h1>AI × Development</h1>
+    <p style="font-size:15px;color:#5f5e5a;margin-bottom:0.5rem;">Framing a research track — structure, literature, and entry points</p>
+    <p style="font-size:13px;color:#888780;margin-top:2rem;">This session: why this track · the literature landscape · what each cluster contains · where current research sits · how we build together</p>
+    <div class="meta-row">
+      <div class="meta-card"><div class="meta-label">Stream</div><div class="meta-value">AI × Development</div></div>
+      <div class="meta-card"><div class="meta-label">Paired stream</div><div class="meta-value muted">AI × Governance</div></div>
+      <div class="meta-card"><div class="meta-label">Goal</div><div class="meta-value">Shared foundation</div></div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" disabled>← Prev</button>
+    <div class="nav-dots">
+      <button class="dot active" onclick="goTo(0)"></button><button class="dot" onclick="goTo(1)"></button><button class="dot" onclick="goTo(2)"></button><button class="dot" onclick="goTo(3)"></button><button class="dot" onclick="goTo(4)"></button><button class="dot" onclick="goTo(5)"></button>
+    </div>
+    <button class="nav-btn" onclick="next()">Next →</button>
+  </div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide" id="slide-2">
+  <div>
+    <div class="slide-label">Slide 2 of 6 · Literature Structure</div>
+    <h2>The landscape: 11 clusters</h2>
+    <div class="cluster-grid">
+      <div class="cluster-card foundation"><div class="cluster-num">01</div><div class="cluster-title">Conceptual Foundations</div><div class="cluster-sub">ICT4D · Data governance · AI4D</div></div>
+      <div class="cluster-card policy"><div class="cluster-num">02</div><div class="cluster-title">Governance / Policy / Discourse</div><div class="cluster-sub">EU · UN · WEF framings</div></div>
+      <div class="cluster-card evidence"><div class="cluster-num">03</div><div class="cluster-title">Case Studies</div><div class="cluster-sub">Health · Agriculture · Education</div></div>
+      <div class="cluster-card evidence"><div class="cluster-num">04</div><div class="cluster-title">Review Articles</div><div class="cluster-sub">Vinuesa 2020 · Singh 2024 · Mannuru 2025</div></div>
+      <div class="cluster-card evidence"><div class="cluster-num">05</div><div class="cluster-title">Empirical (Cross-National)</div><div class="cluster-sub">Comparative · quantitative</div></div>
+      <div class="cluster-card evidence"><div class="cluster-num">06</div><div class="cluster-title">Empirical (Method-Based)</div><div class="cluster-sub">Quant · qual · mixed · Korea focus</div></div>
+      <div class="cluster-card grey"><div class="cluster-num">07</div><div class="cluster-title">Policy & Grey Literature</div><div class="cluster-sub">UNCTAD · ITU · OECD · World Bank</div></div>
+      <div class="cluster-card thematic"><div class="cluster-num">08</div><div class="cluster-title">Thematic A · Social Development</div><div class="cluster-sub">Health · Education · Gender</div></div>
+      <div class="cluster-card thematic"><div class="cluster-num">09</div><div class="cluster-title">Thematic B · STI</div><div class="cluster-sub">Research collaboration</div></div>
+      <div class="cluster-card thematic"><div class="cluster-num">10</div><div class="cluster-title">Thematic C · AI as Tool</div><div class="cluster-sub">Dev cooperation applications</div></div>
+      <div class="cluster-card thematic"><div class="cluster-num">11</div><div class="cluster-title">Thematic D · Frontier & Gen AI</div><div class="cluster-sub">LLMs · emerging implications</div></div>
+    </div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#185FA5;"></div>Conceptual</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#534AB7;"></div>Policy</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#3B6D11;"></div>Evidence</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#854F0B;"></div>Grey lit</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#0F6E56;"></div>Thematic</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="prev()">← Prev</button>
+    <div class="nav-dots">
+      <button class="dot" onclick="goTo(0)"></button><button class="dot active" onclick="goTo(1)"></button><button class="dot" onclick="goTo(2)"></button><button class="dot" onclick="goTo(3)"></button><button class="dot" onclick="goTo(4)"></button><button class="dot" onclick="goTo(5)"></button>
+    </div>
+    <button class="nav-btn" onclick="next()">Next →</button>
+  </div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide" id="slide-3">
+  <div style="display:flex;flex-direction:column;flex:1;">
+    <div class="slide-label">Slide 3 of 6 · What Each Cluster Contains</div>
+    <h2>Literature types and themes by cluster</h2>
+    <div class="explorer">
+      <div class="cluster-list" id="clist"></div>
+      <div class="detail-panel f" id="detail"></div>
+    </div>
+  </div>
+  <div class="nav" style="margin-top:1rem;">
+    <button class="nav-btn" onclick="prev()">← Prev</button>
+    <div class="nav-dots">
+      <button class="dot" onclick="goTo(0)"></button><button class="dot" onclick="goTo(1)"></button><button class="dot active" onclick="goTo(2)"></button><button class="dot" onclick="goTo(3)"></button><button class="dot" onclick="goTo(4)"></button><button class="dot" onclick="goTo(5)"></button>
+    </div>
+    <button class="nav-btn" onclick="next()">Next →</button>
+  </div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide" id="slide-4">
+  <div>
+    <div class="slide-label">Slide 4 of 6 · Team Entry Points</div>
+    <h2>Entry points already in motion</h2>
+    <div class="person-row">
+      <div class="person-card">
+        <div class="person-name">이지연 (Jiyeon Lee)</div>
+        <div class="person-track">Thematic A · Social Development</div>
+        <div class="person-paper">Nahar (2024) — system dynamics linking AI-driven innovation to SDG outcomes in health, education, and gender across countries.</div>
+        <div class="person-connect">→ Clusters 04 · 05 · 08</div>
+      </div>
+      <div class="person-card">
+        <div class="person-name">윤서희 (Seohee Yoon)</div>
+        <div class="person-track">Thematic B · STI & Research Collaboration</div>
+        <div class="person-paper">Addo/OECD (2023) — AI in developing-country science and bilateral co-operation. AI reshaping scientific production and partnerships in the Global South.</div>
+        <div class="person-connect">→ Clusters 07 · 09 · 02</div>
+      </div>
+    </div>
+    <div class="open-entry">Other open entry points: Thematic C (AI as tool) · Thematic D (Generative AI) · Empirical cluster 06 (Korea focus) · Governance/Policy overlap with the Gov stream</div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="prev()">← Prev</button>
+    <div class="nav-dots">
+      <button class="dot" onclick="goTo(0)"></button><button class="dot" onclick="goTo(1)"></button><button class="dot" onclick="goTo(2)"></button><button class="dot active" onclick="goTo(3)"></button><button class="dot" onclick="goTo(4)"></button><button class="dot" onclick="goTo(5)"></button>
+    </div>
+    <button class="nav-btn" onclick="next()">Next →</button>
+  </div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide" id="slide-5">
+  <div>
+    <div class="slide-label">Slide 5 of 6 · My Research</div>
+    <h2>Where my research sits</h2>
+    <div class="section-label">In progress — core AI × Development work</div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div class="paper-card blue">
+        <div class="paper-status wip">In progress · Innotech Beijing 2026 → Technology in Society / TFSC</div>
+        <div class="paper-title">Public-Sector AI in the Global South: Institutional Adoption, Design and Accountability</div>
+        <div class="paper-meta">Park & Park · Critical scoping review</div>
+        <div><span class="paper-badge badge-gov">02 Governance</span><span class="paper-badge badge-emp">04 Review</span><span class="paper-badge badge-grey">07 Grey lit</span></div>
+      </div>
+      <div class="paper-card blue">
+        <div class="paper-status wip">In progress · TFSC submission planned</div>
+        <div class="paper-title">Governance, External Engagement and Non-Linear Diffusion of AI in Africa (2019–2024)</div>
+        <div class="paper-meta">Park (advisor) · Panel quantile regression</div>
+        <div><span class="paper-badge badge-gov">02 Governance</span><span class="paper-badge badge-emp">05 Cross-national empirical</span></div>
+      </div>
+    </div>
+    <div class="section-label">Accepted & R&R — 3 papers</div>
+    <div class="grid-3">
+      <div class="paper-card green">
+        <div class="paper-status accepted">Accepted · IEEE 3SCEA2026, Cairo</div>
+        <div class="paper-title">AI Persona Design as Interaction Specification: Agency and Accountability</div>
+        <div class="paper-meta">Park · April 2026</div>
+        <div><span class="paper-badge badge-them">11 Thematic D</span><span class="paper-badge badge-gov">02 Governance</span></div>
+      </div>
+      <div class="paper-card green">
+        <div class="paper-status accepted">Accepted · ICT4D 2026, Kathmandu</div>
+        <div class="paper-title">Mobile Connectivity and Digital Health Misalignment: Displaced Populations in Afghanistan</div>
+        <div class="paper-meta">Park, Jung, Neal, Cha · May 2026</div>
+        <div><span class="paper-badge badge-them">08 Social Dev</span></div>
+      </div>
+      <div class="paper-card amber">
+        <div class="paper-status rr">R&R · Futures journal</div>
+        <div class="paper-title">Toward Future Accountability: Generative AI, Social Empathy, and Participatory Persona Design</div>
+        <div class="paper-meta">Park · Human-AI interaction</div>
+        <div><span class="paper-badge badge-them">11 Thematic D</span><span class="paper-badge badge-gov">02 Governance</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="prev()">← Prev</button>
+    <div class="nav-dots">
+      <button class="dot" onclick="goTo(0)"></button><button class="dot" onclick="goTo(1)"></button><button class="dot" onclick="goTo(2)"></button><button class="dot" onclick="goTo(3)"></button><button class="dot active" onclick="goTo(4)"></button><button class="dot" onclick="goTo(5)"></button>
+    </div>
+    <button class="nav-btn" onclick="next()">Next →</button>
+  </div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide" id="slide-6">
+  <div>
+    <div class="slide-label">Slide 6 of 6 · Building Together</div>
+    <h2>The joint repository proposal</h2>
+    <div class="formula">10 agendas <span>×</span> 10 readings <span>each — with justification</span></div>
+    <div class="repo-grid">
+      <div class="repo-card"><div class="repo-name">Zotero repository</div><div class="repo-desc">Organized by cluster. Tags: methodology, geography, theoretical approach. Both Dev and Gov streams contribute.</div></div>
+      <div class="repo-card"><div class="repo-name">Google Doc (working doc)</div><div class="repo-desc">Clusters → open questions → individual research directions. Living, not fixed.</div></div>
+      <div class="repo-card"><div class="repo-name">Monthly update meetings</div><div class="repo-desc">Share what we're reading, where questions are moving, and how Dev + Gov overlap develops over time.</div></div>
+      <div class="repo-card"><div class="repo-name">Dev ∩ Gov shared terrain</div><div class="repo-desc">Clusters 02 and 07 belong to both streams — flag explicitly. This is where longer-term collective work will emerge.</div></div>
+    </div>
+    <div class="closing-note">AI × Development is where questions of technology, power, inequality, and global institutions converge. We have structure, readings, and people — and active research already in motion. This is a good moment to build something serious together.</div>
+  </div>
+  <div class="nav">
+    <button class="nav-btn" onclick="prev()">← Prev</button>
+    <div class="nav-dots">
+      <button class="dot" onclick="goTo(0)"></button><button class="dot" onclick="goTo(1)"></button><button class="dot" onclick="goTo(2)"></button><button class="dot" onclick="goTo(3)"></button><button class="dot" onclick="goTo(4)"></button><button class="dot active" onclick="goTo(5)"></button>
+    </div>
+    <button class="nav-btn" disabled>Next →</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+var current = 0, total = 6, selIdx = 0;
+
+function goTo(n) {
+  document.getElementById('slide-'+(current+1)).classList.remove('active');
+  current = n;
+  document.getElementById('slide-'+(current+1)).classList.add('active');
+  document.querySelectorAll('.dot').forEach(function(d,i){ d.classList.toggle('active', i===current); });
+}
+function next(){ if(current<total-1) goTo(current+1); }
+function prev(){ if(current>0) goTo(current-1); }
+
+var clusters = [
+  { num:'01', name:'Conceptual Foundations', type:'f',
+    body:'Theoretical and conceptual grounding of the field. Covers what AI for Development means, how it relates to earlier ICT4D and digital development traditions, and what normative and epistemic questions should structure the field. Includes literature on data governance, power asymmetries, colonialism and decoloniality, digital colonialism, algorithmic authoritarianism, and epistemic justice — especially where these are linked to state capacity, public administration, or governance in the Global South.' },
+  { num:'02', name:'Governance / Policy / Discourse', type:'p',
+    body:'How AI is governed, framed, justified, regulated, and institutionalized in development contexts — particularly in and around the public sector. Includes research on public policy, administrative readiness, regulatory design, institutional capacity, public value, accountability, procurement, skills, and the political language through which AI is presented as a developmental solution. The strongest and most densely populated category in the current corpus.' },
+  { num:'03', name:'Case Studies', type:'e',
+    body:'Empirically grounded, context-specific studies of how AI is adopted, resisted, implemented, or debated in particular countries, sectors, or institutions. Most are public-sector case studies focused on government agencies, administrative systems, audit bodies, local government, e-government, and state-facing digital infrastructure. This is where the field becomes concrete and where institutional variation becomes visible.' },
+  { num:'04', name:'Review Articles', type:'e',
+    body:'Work that maps, synthesizes, reviews, or consolidates the field rather than advancing a single case or argument. Especially useful for clarifying field boundaries, identifying research gaps, tracing concept evolution, and showing where public-sector AI in development contexts fits within broader AI-for-SDG discussions.' },
+  { num:'05', name:'Empirical · Cross-National', type:'e',
+    body:'Quantitative and comparative studies that examine AI adoption and its development implications across multiple countries. Includes panel data analyses, macro-level econometric work, and comparative studies using AI readiness or digital development indices. Useful for identifying structural conditions, diffusion patterns, and governance effects at scale.' },
+  { num:'06', name:'Empirical · Method-Based', type:'e',
+    body:'Studies defined primarily by their methodological approach — ethnography, in-depth interviews, surveys, experiments, mixed methods, or computational analysis — rather than geographic or sectoral scope. Includes a Korea-focused sub-cluster where relevant. Foregrounds how knowledge is produced in the field and enables methodological comparison across cases.' },
+  { num:'07', name:'Policy & Grey Literature', type:'g',
+    body:'Non-journal but high-value policy, strategy, multilateral, and institutional documents that shape how AI for Development is officially framed, operationalized, and justified. Many dominant framings of the field emerge first through UN, AU, World Bank, OECD, and related documents rather than peer-reviewed scholarship. Essential for analyzing the discursive and institutional production of AI for Development.' },
+  { num:'08', name:'Thematic A · Social Development', type:'t',
+    body:"AI's intersection with health, education, and gender equality — covering both enabling effects and structural risks. Includes digital health systems, AI in education (especially in LMICs), gender dimensions of AI adoption, inclusive design, and humanitarian applications. Connects closely to the SDG framework and to questions of who benefits from AI-driven development." },
+  { num:'09', name:'Thematic B · STI', type:'t',
+    body:'How AI is reshaping the geography of scientific production, research collaboration, and knowledge transfer — particularly in and between Global South countries. Includes bibliometric studies of AI-related research output, analyses of North–South and South–South research partnerships, AI in academic publishing, and questions of research capacity, brain drain, and epistemic asymmetry.' },
+  { num:'10', name:'Thematic C · AI as Tool', type:'t',
+    body:'Studies in which AI and ML are used as methodological tools to address development challenges — rather than AI being the object of study. Includes remote sensing, predictive analytics for health and poverty mapping, NLP for policy analysis, satellite data analysis, and AI-assisted monitoring and evaluation in development cooperation.' },
+  { num:'11', name:'Thematic D · Frontier & Gen AI', type:'t',
+    body:'The development implications of large language models and generative AI — a rapidly growing cluster. Covers how LLMs affect knowledge production, labor markets, education, and public administration in the Global South; how frontier AI governance interacts with development institutions; and what the emergence of generative AI means for AI4D as a field.' }
+];
+
+function renderExplorer() {
+  var clist = document.getElementById('clist');
+  var detail = document.getElementById('detail');
+  if (!clist || !detail) return;
+  clist.innerHTML = '';
+  clusters.forEach(function(c, i) {
+    var btn = document.createElement('button');
+    btn.className = 'cl-btn' + (i===selIdx ? ' sel '+c.type : '');
+    btn.innerHTML = '<div class="cl-num">'+c.num+'</div><div class="cl-name">'+c.name+'</div>';
+    btn.onclick = function(){ selIdx=i; renderExplorer(); };
+    clist.appendChild(btn);
+  });
+  var c = clusters[selIdx];
+  detail.className = 'detail-panel ' + c.type;
+  detail.innerHTML = '<div class="detail-num">'+c.num+'</div>'
+    + '<div class="detail-name">'+c.name+'</div>'
+    + '<div class="detail-body">'+c.body+'</div>';
+}
+renderExplorer();
+</script>
+</body>
+</html>
